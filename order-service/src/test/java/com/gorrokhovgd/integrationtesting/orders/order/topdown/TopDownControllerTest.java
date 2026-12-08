@@ -105,4 +105,17 @@ class TopDownControllerTest {
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.code").value("ORDER_NOT_FOUND"));
     }
+
+    @Test
+    @DisplayName("A 201-character product is rejected before the order service runs")
+    void rejectsProductOverCharacterLimit() throws Exception {
+        String body = request(1).replace(" Keyboard ", "x".repeat(201));
+
+        mvc.perform(post("/orders").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+
+        verifyNoInteractions(orders);
+    }
 }
